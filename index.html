@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internal Marks Calculator - Chandigarh University</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --theme-accent: #6366f1; --theme-accent-light: #818cf8; --theme-text: #ffffff; --theme-text-dim: rgba(255, 255, 255, 0.6); }
+        body { font-family: 'Inter', sans-serif; background: radial-gradient(circle at top left, rgba(0,119,255,0.18), transparent 30%), radial-gradient(circle at top right, rgba(123,44,255,0.16), transparent 30%), #060816; min-height: 100vh; color: var(--theme-text); overflow-x: hidden; position: relative; }
+        body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(circle at 20% 20%, rgba(0,153,255,0.15), transparent 30%), radial-gradient(circle at 80% 30%, rgba(162,89,255,0.14), transparent 35%), radial-gradient(circle at 50% 80%, rgba(0,119,255,0.10), transparent 40%); pointer-events: none; z-index: -1; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; position: relative; z-index: 2; }
+        .header { display: flex; align-items: center; gap: 18px; padding: 30px 24px 24px; max-width: 100%; margin: 0 auto 30px; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(24px); border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 10px 40px rgba(0,0,0,0.35); animation: slideDown 0.8s ease; }
+        @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .header-content { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .header-text { display: flex; flex-direction: column; gap: 6px; }
+        .title-section h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -1px; background: linear-gradient(135deg, #ffffff, #9ec5ff, #7aa2ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 6px; }
+        .brand { font-size: 0.78rem; color: rgba(255,255,255,0.65); letter-spacing: 0.28em; text-transform: uppercase; margin-bottom: 10px; }
+        .subtitle { font-size: 0.9rem; color: var(--theme-text-dim); }
+        .subtitle span { color: #818cf8; font-weight: 600; }
+        .header-logo { width: 72px; height: 72px; border-radius: 18px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 20px rgba(0,153,255,0.35), 0 0 40px rgba(140,0,255,0.25); border: 1px solid rgba(255,255,255,0.08); }
+        .nav-links { display: flex; gap: 14px; flex-wrap: wrap; }
+        .nav-links a { text-decoration: none; color: var(--theme-text); background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; transition: all 0.25s ease; }
+        .nav-links a:hover { border-color: var(--theme-accent); background: rgba(108,99,255,0.12); box-shadow: 0 0 18px rgba(108,99,255,0.2); }
+        .mode-section { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; animation: fadeIn 1s ease 0.3s backwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .mode-btn { padding: 16px 28px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); background: rgba(15,23,42,0.75); color: white; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.4s ease; text-transform: uppercase; letter-spacing: 1px; }
+        .mode-btn.active { background: linear-gradient(135deg, rgba(27,47,70,0.95), rgba(123,44,255,0.95)); border-color: rgba(255,255,255,0.12); box-shadow: 0 10px 25px rgba(0,119,255,0.18); transform: translateY(-2px); }
+        .mode-btn:hover:not(.active) { border-color: var(--theme-accent); background: rgba(99,102,241,0.1); }
+        .main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; animation: fadeIn 1s ease 0.5s backwards; }
+        @media (max-width: 1024px) { .main-grid { grid-template-columns: 1fr; } }
+        .input-section { background: rgba(20,24,44,0.72); backdrop-filter: blur(18px); border-radius: 18px; padding: 40px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 40px rgba(0,0,0,0.35); max-height: 78vh; overflow-y: auto; }
+        .input-section::-webkit-scrollbar { width: 8px; }
+        .input-section::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 10px; }
+        .input-section::-webkit-scrollbar-thumb { background: var(--theme-accent); border-radius: 10px; }
+        .section-divider { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; margin: 10px 0 4px; }
+        .section-divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(99,102,241,0.5), transparent); }
+        .section-divider-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #818cf8; padding: 4px 14px; border-radius: 20px; background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2); }
+        .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+        .input-field { background: linear-gradient(135deg, rgba(53,41,104,0.8), rgba(12,14,35,0.75)); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); transition: all 0.4s ease; position: relative; overflow: hidden; }
+        .input-field::before { content: ''; position: absolute; top: -2px; left: -2px; right: -2px; bottom: -2px; background: linear-gradient(135deg, rgba(0,119,255,0.9), rgba(123,44,255,0.9)); border-radius: 16px; opacity: 0; transition: opacity 0.3s ease; z-index: -1; }
+        .input-field:hover::before { opacity: 0.4; }
+        .input-field:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(99,102,241,0.25); }
+        .input-field label { display: block; font-size: 0.85rem; color: var(--theme-text-dim); margin-bottom: 8px; font-weight: 500; }
+        .input-field .tag { display: inline-block; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; margin-bottom: 8px; background: rgba(99,102,241,0.15); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.25); }
+        .input-field .tag.external { background: rgba(249,115,22,0.15); color: #fdba74; border-color: rgba(249,115,22,0.25); }
+        .input-field .tag.practical { background: rgba(34,197,94,0.12); color: #86efac; border-color: rgba(34,197,94,0.2); }
+        .input-field input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.4); color: white; font-size: 1rem; transition: all 0.3s ease; font-family: 'Inter', sans-serif; }
+        .input-field input:focus { outline: none; border-color: var(--theme-accent); box-shadow: 0 0 20px rgba(99,102,241,0.3); }
+        .input-field input.error { border-color: #ef4444 !important; box-shadow: 0 0 15px rgba(239,68,68,0.4) !important; }
+        .input-field input.ok { border-color: #22c55e !important; }
+        .max-info { display: flex; justify-content: space-between; margin-top: 6px; font-size: 0.72rem; color: rgba(255,255,255,0.35); }
+        .result-section { background: rgba(20,24,44,0.72); backdrop-filter: blur(18px); border-radius: 24px; padding: 36px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 40px rgba(0,0,0,0.35); display: flex; flex-direction: column; gap: 16px; position: sticky; top: 20px; height: fit-content; }
+        .result-header { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+        .score-display { display: flex; flex-direction: column; gap: 10px; }/*this website is made by pritesh giri and prince sharma, members of novasphere community. the design and code are original creations of the authors, crafted with attention to detail and a passion for web development. we hope you find this internal marks calculator useful and visually appealing. for any feedback or suggestions, feel free to reach out to us on our social media channels linked above. thank you for visiting! GITHUB FOR PRITESH IS PRITESH100*/
+        .score-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: rgba(255,255,255,0.04); border-radius: 12px; transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.05); }
+        .score-item:hover { background: rgba(255,255,255,0.07); transform: translateX(4px); }
+        .score-label { font-size: 0.85rem; color: var(--theme-text-dim); }
+        .score-value { font-size: 1.6rem; font-weight: 800; background: linear-gradient(135deg, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .final-score { padding: 24px; background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2)); border-radius: 16px; border: 2px solid rgba(99,102,241,0.3); text-align: center; animation: pulse 3s ease-in-out infinite; }
+        @keyframes pulse { 0%,100% { box-shadow: 0 0 20px rgba(99,102,241,0.3); } 50% { box-shadow: 0 0 40px rgba(99,102,241,0.5); } }
+        .final-score-label { font-size: 0.82rem; color: var(--theme-text-dim); margin-bottom: 8px; }
+        .final-score-value { font-size: 2.8rem; font-weight: 900; background: linear-gradient(135deg, #e1e3e2, #f4f4f5de); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .button-group { display: flex; gap: 12px; }
+        .btn-compute { flex: 1; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); background: linear-gradient(135deg, #0077ff, #7b2cff); color: white; cursor: pointer; transition: all 0.25s ease; box-shadow: 0 10px 30px rgba(0,119,255,0.18); }
+        .btn-compute:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(0,119,255,0.3); }
+        .btn-compute:active { transform: scale(0.98); }
+        .btn-reset { padding: 14px 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.06); color: white; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.25s ease; letter-spacing: 0.08em; }
+        .btn-reset:hover { background: rgba(255,255,255,0.12); }
+        .breakdown { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 18px; border: 1px solid rgba(255,255,255,0.08); max-height: 280px; overflow-y: auto; }
+        .breakdown::-webkit-scrollbar { width: 5px; }
+        .breakdown::-webkit-scrollbar-thumb { background: var(--theme-accent); border-radius: 10px; }
+        .breakdown-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 12px; }
+        .breakdown-group-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #818cf8; margin: 10px 0 4px; padding: 3px 8px; background: rgba(99,102,241,0.1); border-radius: 6px; display: inline-block; }
+        .breakdown-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.82rem; transition: all 0.25s ease; color: rgba(255,255,255,0.75); }
+        .breakdown-item:hover { padding-left: 8px; color: #a5b4fc; }
+        .breakdown-item:last-child { border-bottom: none; }
+        .breakdown-item .bi-contrib { font-weight: 700; color: #c084fc; font-size: 0.88rem; }
+        .breakdown-item .bi-raw { color: rgba(255,255,255,0.35); font-size: 0.75rem; margin-left: 6px; }
+        .breakdown-subtotal { display: flex; justify-content: space-between; padding: 8px 6px; margin-top: 4px; background: rgba(99,102,241,0.08); border-radius: 8px; font-size: 0.82rem; font-weight: 700; color: #818cf8; }
+        .footer { text-align: center; font-size: 0.75rem; color: rgba(255,255,255,0.3); }
+        .footer span { color: #818cf8; font-weight: 600; }
+        @media (max-width: 768px) { .header-content { flex-direction: column; align-items: flex-start; } .title-section h1 { font-size: 1.6rem; } .mode-section { flex-direction: column; } .input-grid { grid-template-columns: 1fr; } .button-group { flex-direction: column; } .result-section { position: static; } .main-grid { gap: 20px; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <img class="header-logo" src="hehehe.png" alt="i guess add ur photo" onerror="this.style.display='none'">
+        <div class="header-content">
+            <div class="header-text">
+                <div class="brand">PRITESH GIRI</div>
+                <div class="title-section">
+                    <h1>Internal Marks Calculator</h1>
+                    <div class="subtitle">Chandigarh University · Made by <span>PRITESH GIRI</span> · <span>NOVASPHERE</span> Community</div>
+                </div>
+            </div>
+            <div class="nav-links">
+                <a href="https://www.instagram.com" target="_blank">Instagram</a>
+                <a href="https://github.com/" target="_blank">GitHub</a>
+                <a href="https://www.linkedin.com/" target="_blank">LinkedIn</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="mode-section">
+        <button class="mode-btn active" id="btn-theory" onclick="changeMode('theory', this)">Theory</button>
+        <button class="mode-btn" id="btn-hybrid" onclick="changeMode('hybrid', this)">Hybrid</button>
+        <button class="mode-btn" id="btn-practical" onclick="changeMode('practical', this)">Practical</button>
+        <button class="mode-btn" id="btn-aptitude" onclick="changeMode('aptitude', this)">Aptitude</button>
+    </div>
+
+    <div class="main-grid">
+        <div class="input-section">
+            <div class="input-grid" id="inputGrid"></div>
+        </div>
+        <div class="result-section">
+            <div class="result-header">Results</div>
+            <div class="score-display" id="scoreDisplay"></div>
+            <div class="final-score">
+                <div class="final-score-label">Final Score</div>
+                <div class="final-score-value" id="finalScore">—</div>
+            </div>
+            <div class="button-group">
+                <button class="btn-compute" onclick="compute()">⚡ Compute</button>
+                <button class="btn-reset" onclick="resetAll()">Reset</button>
+            </div>
+            <div class="breakdown" id="breakdown" style="display:none;">
+                <div class="breakdown-title">Score Breakdown</div>
+                <div id="breakdownContent"></div>
+            </div>
+            <div class="footer">Powered by <span>PRITESH GIRI</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const SCHEMA = {
+    theory: [
+        { key:'course_project', label:'Course Project',      rawMax:20, weightage:10, tag:'internal', group:'Continuous Assessment' },
+        { key:'assignment',     label:'Assignment',           rawMax:12, weightage:12, tag:'internal', group:'Continuous Assessment' },
+        { key:'mst1',           label:'MST 1',                rawMax:20, weightage:10, tag:'internal', group:'Continuous Assessment' },
+        { key:'mst2',           label:'MST 2',                rawMax:20, weightage:10, tag:'internal', group:'Continuous Assessment' },
+        { key:'surprise',       label:'Surprise Test / Quiz', rawMax:12, weightage:6,  tag:'internal', group:'Continuous Assessment' },
+        { key:'attendance',     label:'Attendance',           rawMax:2,  weightage:2,  tag:'internal', group:'Continuous Assessment' },
+        { key:'endsem',         label:'End Sem Theory Exam',  rawMax:60, weightage:50, tag:'external', group:'End Semester' }
+    ],
+    hybrid: [
+        { key:'h_assignment', label:'Assignment',              rawMax:12, weightage:10, tag:'internal', group:'Theory — Continuous Assessment' },
+        { key:'h_mst1',       label:'MST 1',                   rawMax:20, weightage:10, tag:'internal', group:'Theory — Continuous Assessment' },
+        { key:'h_mst2',       label:'MST 2',                   rawMax:20, weightage:10, tag:'internal', group:'Theory — Continuous Assessment' },
+        { key:'h_case',       label:'Case Study',              rawMax:20, weightage:10, tag:'internal', group:'Theory — Continuous Assessment' },
+        { key:'h_surprise',   label:'Surprise Test / Quiz',    rawMax:12, weightage:6,  tag:'internal', group:'Theory — Continuous Assessment' },
+        { key:'h_attendance', label:'Attendance',              rawMax:2,  weightage:4,  tag:'internal', group:'Theory — Continuous Assessment' },
+        { key:'h_est',        label:'End Sem Theory (EST)',    rawMax:60, weightage:50, tag:'external', group:'Theory — End Semester' },
+        { key:'h_pe1',        label:'Practical Evaluation 1',  rawMax:30, weightage:15, tag:'practical', group:'Practical — Continuous Assessment' },
+        { key:'h_pe2',        label:'Practical Evaluation 2',  rawMax:30, weightage:15, tag:'practical', group:'Practical — Continuous Assessment' },
+        { key:'h_pe3',        label:'Practical Evaluation 3',  rawMax:30, weightage:15, tag:'practical', group:'Practical — Continuous Assessment' },
+        { key:'h_labmst',     label:'Lab MST',                 rawMax:30, weightage:15, tag:'practical', group:'Practical — Continuous Assessment' },
+        { key:'h_ext_prac',   label:'External Practical Exam', rawMax:40, weightage:40, tag:'external', group:'Practical — End Semester' }
+    ],
+    practical: [
+        { key:'p_unit1',  label:'Unit 1 Practical Evaluation', rawMax:30, weightage:15, tag:'internal', group:'Internal Assessment' },
+        { key:'p_unit2',  label:'Unit 2 Practical Evaluation', rawMax:30, weightage:15, tag:'internal', group:'Internal Assessment' },
+        { key:'p_unit3',  label:'Unit 3 Practical Evaluation', rawMax:30, weightage:15, tag:'internal', group:'Internal Assessment' },
+        { key:'p_labmst', label:'Lab MST',                     rawMax:30, weightage:15, tag:'internal', group:'Internal Assessment' },
+        { key:'p_ext',    label:'External Practical Exam',     rawMax:40, weightage:40, tag:'external', group:'External Assessment' }
+    ],
+    aptitude: [
+        { key:'a_assignment', label:'Assignment',          rawMax:12,  weightage:12, tag:'internal', group:'Continuous Assessment' },
+        { key:'a_mst1',       label:'MST 1',               rawMax:20,  weightage:10, tag:'internal', group:'Continuous Assessment' },
+        { key:'a_mst2',       label:'MST 2',               rawMax:20,  weightage:10, tag:'internal', group:'Continuous Assessment' },
+        { key:'a_surprise',   label:'Surprise Test',       rawMax:12,  weightage:12, tag:'internal', group:'Continuous Assessment' },
+        { key:'a_quiz',       label:'Quiz',                rawMax:4,   weightage:4,  tag:'internal', group:'Continuous Assessment' },
+        { key:'a_attendance', label:'Attendance',          rawMax:2,   weightage:2,  tag:'internal', group:'Continuous Assessment' },
+        { key:'a_endsem',     label:'Final External Exam', rawMax:160, weightage:50, tag:'external', group:'End Semester' }
+    ]
+};
+
+const SCORE_ROWS = {
+    theory:    [ { id:'r_internal', label:'Internal Marks' },       { id:'r_external', label:'End Sem Theory' } ],
+    hybrid:    [ { id:'r_theory50', label:'Theory (out of 50)' },   { id:'r_prac50',   label:'Practical (out of 50)' } ],
+    practical: [ { id:'r_internal', label:'Internal (CA)' },        { id:'r_external', label:'External Practical' } ],
+    aptitude:  [ { id:'r_internal', label:'Internal Marks' },       { id:'r_external', label:'Final External Exam' } ]
+};
+
+let currentMode = 'theory';
+let values = {};
+
+document.addEventListener('DOMContentLoaded', () => { renderAll(); });
+
+function changeMode(mode, btn) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    resetAll();
+}
+
+function renderAll() { renderInputs(); renderScoreRows(); clearResults(); }
+
+function renderInputs() {
+    const grid = document.getElementById('inputGrid');
+    grid.innerHTML = '';
+    values = {};
+    const schema = SCHEMA[currentMode];
+    let lastGroup = null;
+    schema.forEach(field => {
+        if (field.group !== lastGroup) {
+            const div = document.createElement('div');
+            div.className = 'section-divider';
+            div.innerHTML = `<div class="section-divider-line"></div><div class="section-divider-label">${field.group}</div><div class="section-divider-line"></div>`;
+            grid.appendChild(div);
+            lastGroup = field.group;
+        }
+        const tagClass = field.tag === 'external' ? 'external' : field.tag === 'practical' ? 'practical' : '';
+        const tagLabel = field.tag === 'external' ? 'External' : field.tag === 'practical' ? 'Practical' : 'Internal';
+        const wrap = document.createElement('div');
+        wrap.className = 'input-field';
+        wrap.innerHTML = `
+            <div class="tag ${tagClass}">${tagLabel}</div>
+            <label>${field.label}</label>
+            <input type="number" id="inp_${field.key}" min="0" max="${field.rawMax}" value="" placeholder="0 – ${field.rawMax}" oninput="handleInput('${field.key}', this, ${field.rawMax})">
+            <div class="max-info"><span>Max marks: ${field.rawMax}</span></div>`;
+        grid.appendChild(wrap);
+        values[field.key] = 0;
+    });
+}
+
+function renderScoreRows() {
+    const disp = document.getElementById('scoreDisplay');
+    disp.innerHTML = SCORE_ROWS[currentMode].map(r => `
+        <div class="score-item">
+            <span class="score-label">${r.label}</span>
+            <span class="score-value" id="${r.id}">—</span>
+        </div>`).join('');
+}
+
+function handleInput(key, el, max) {
+    const v = parseFloat(el.value);
+    if (isNaN(v) || v < 0) { values[key] = 0; el.classList.remove('ok','error'); }
+    else if (v > max) { values[key] = max; el.value = max; el.classList.add('error'); el.classList.remove('ok'); setTimeout(() => el.classList.remove('error'), 1200); }
+    else { values[key] = v; el.classList.add('ok'); el.classList.remove('error'); setTimeout(() => el.classList.remove('ok'), 1000); }
+}
+
+function compute() {
+    SCHEMA[currentMode].forEach(f => { const el = document.getElementById('inp_' + f.key); if (el) handleInput(f.key, el, f.rawMax); });
+    let result;
+    if (currentMode === 'theory') result = computeTheory();
+    else if (currentMode === 'hybrid') result = computeHybrid();
+    else if (currentMode === 'practical') result = computePractical();
+    else result = computeAptitude();
+    animateNumber('finalScore', result.final, true);
+    renderBreakdown(result.rows);
+}
+
+function computeTheory() {
+    const s = SCHEMA.theory; const rows = []; let ca = 0;
+    s.filter(f => f.tag === 'internal').forEach(f => { const contrib = scale(values[f.key], f.rawMax, f.weightage); ca += contrib; rows.push({ label: f.label, raw: values[f.key], rawMax: f.rawMax, weightage: f.weightage, contrib, group: f.group }); });
+    const estField = s.find(f => f.key === 'endsem');
+    const ext = scale(values.endsem, estField.rawMax, estField.weightage);
+    rows.push({ label: estField.label, raw: values.endsem, rawMax: estField.rawMax, weightage: estField.weightage, contrib: ext, group: estField.group });
+    animateNumber('r_internal', ca); animateNumber('r_external', ext);
+    return { final: ca + ext, rows };
+}
+
+function computeHybrid() {
+    const s = SCHEMA.hybrid; const rows = []; let theoryCA = 0;
+    s.filter(f => f.group === 'Theory — Continuous Assessment').forEach(f => { const contrib = scale(values[f.key], f.rawMax, f.weightage); theoryCA += contrib; rows.push({ label: f.label, raw: values[f.key], rawMax: f.rawMax, weightage: f.weightage, contrib, group: f.group }); });
+    const estF = s.find(f => f.key === 'h_est');
+    const estPts = scale(values.h_est, estF.rawMax, estF.weightage);
+    rows.push({ label: estF.label, raw: values.h_est, rawMax: estF.rawMax, weightage: estF.weightage, contrib: estPts, group: estF.group });
+    const theory50 = (theoryCA + estPts) / 2;
+    let pracCA = 0;
+    s.filter(f => f.group === 'Practical — Continuous Assessment').forEach(f => { const contrib = scale(values[f.key], f.rawMax, f.weightage); pracCA += contrib; rows.push({ label: f.label, raw: values[f.key], rawMax: f.rawMax, weightage: f.weightage, contrib, group: f.group }); });
+    const extF = s.find(f => f.key === 'h_ext_prac');
+    const extPts = scale(values.h_ext_prac, extF.rawMax, extF.weightage);
+    rows.push({ label: extF.label, raw: values.h_ext_prac, rawMax: extF.rawMax, weightage: extF.weightage, contrib: extPts, group: extF.group });
+    const prac50 = (pracCA + extPts) / 2;
+    animateNumber('r_theory50', theory50); animateNumber('r_prac50', prac50);
+    return { final: theory50 + prac50, rows };
+}
+
+function computePractical() {
+    const s = SCHEMA.practical; const rows = []; let internal = 0;
+    s.filter(f => f.tag === 'internal').forEach(f => { const contrib = scale(values[f.key], f.rawMax, f.weightage); internal += contrib; rows.push({ label: f.label, raw: values[f.key], rawMax: f.rawMax, weightage: f.weightage, contrib, group: f.group }); });
+    const extF = s.find(f => f.tag === 'external');
+    const ext = scale(values[extF.key], extF.rawMax, extF.weightage);
+    rows.push({ label: extF.label, raw: values[extF.key], rawMax: extF.rawMax, weightage: extF.weightage, contrib: ext, group: extF.group });
+    animateNumber('r_internal', internal); animateNumber('r_external', ext);
+    return { final: internal + ext, rows };
+}
+
+function computeAptitude() {
+    const s = SCHEMA.aptitude; const rows = []; let internal = 0;
+    s.filter(f => f.tag === 'internal').forEach(f => { const contrib = scale(values[f.key], f.rawMax, f.weightage); internal += contrib; rows.push({ label: f.label, raw: values[f.key], rawMax: f.rawMax, weightage: f.weightage, contrib, group: f.group }); });
+    const extField = s.find(f => f.tag === 'external');
+    const external = scale(values[extField.key], extField.rawMax, extField.weightage);
+    rows.push({ label: extField.label, raw: values[extField.key], rawMax: extField.rawMax, weightage: extField.weightage, contrib: external, group: extField.group });
+    animateNumber('r_internal', internal); animateNumber('r_external', external);
+    return { final: internal + external, rows };
+}
+
+function scale(raw, rawMax, weightage) { if (!rawMax) return 0; return (raw / rawMax) * weightage; }
+
+function animateNumber(id, end, isFinal = false) {
+    const el = document.getElementById(id); if (!el) return;
+    const start = parseFloat(el.textContent) || 0;
+    const dur = 700, t0 = performance.now();
+    function step(now) {
+        const p = Math.min((now - t0) / dur, 1);
+        const ease = p < 0.5 ? 2*p*p : -1 + (4 - 2*p)*p;
+        const val = start + (end - start) * ease;
+        el.textContent = isFinal ? val.toFixed(2) + ' / 100' : val.toFixed(2);
+        if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+}
+
+function renderBreakdown(rows) {
+    const box = document.getElementById('breakdown');
+    const content = document.getElementById('breakdownContent');
+    content.innerHTML = '';
+    let lastGroup = null;
+    const groupTotals = {};
+    rows.forEach(r => { groupTotals[r.group] = (groupTotals[r.group]||0) + r.contrib; });
+    rows.forEach((row, i) => {
+        if (row.group !== lastGroup) {
+            if (lastGroup !== null) { const st = document.createElement('div'); st.className = 'breakdown-subtotal'; st.innerHTML = `<span>Subtotal</span><span>${groupTotals[lastGroup].toFixed(2)}</span>`; content.appendChild(st); }
+            const gl = document.createElement('div'); gl.className = 'breakdown-group-label'; gl.textContent = row.group; content.appendChild(gl);
+            lastGroup = row.group;
+        }
+        const div = document.createElement('div');
+        div.className = 'breakdown-item';
+        div.style.opacity = '0'; div.style.transform = 'translateX(-16px)';
+        div.innerHTML = `<span>${row.label}</span><span><span class="bi-contrib">${row.contrib.toFixed(2)}</span><span class="bi-raw">(${row.raw}/${row.rawMax})</span></span>`;
+        content.appendChild(div);
+        setTimeout(() => { div.style.transition = 'all 0.3s ease'; div.style.opacity = '1'; div.style.transform = 'translateX(0)'; }, i * 45);
+    });
+    if (lastGroup) { const st = document.createElement('div'); st.className = 'breakdown-subtotal'; st.innerHTML = `<span>Subtotal</span><span>${groupTotals[lastGroup].toFixed(2)}</span>`; content.appendChild(st); }
+    box.style.display = 'block';
+}
+
+function clearResults() {
+    document.getElementById('finalScore').textContent = '—';
+    document.getElementById('breakdown').style.display = 'none';
+    SCORE_ROWS[currentMode].forEach(r => { const el = document.getElementById(r.id); if (el) el.textContent = '—'; });
+}
+
+function resetAll() { values = {}; renderAll(); }
+
+document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'Enter') compute();
+    if (e.ctrlKey && e.key === 'Backspace') { e.preventDefault(); resetAll(); }
+});
+</script>
+</body>
+</html>
